@@ -1,0 +1,31 @@
+pipeline{
+agent any
+environment{
+DOCKERHUB_CRED=credentials('dockerhub')
+IMAGE_NAME='ashudockerhub/mca_014_0302'
+}
+stages{
+stage('checkout'){
+steps{
+git url:'https://github.com/mca014ashritha-design/mca_1ms24mc014_0302.git',branch:'main'
+}
+}
+stage('Build')
+{
+steps{
+script{
+dockerImage=docker.build("${IMAGE_NAME}:latest")
+}
+}
+}
+stage('Push') {
+steps {
+script {
+docker.withRegistry('https://index.docker.io/v1/', 'dockerhub') {
+dockerImage.push()
+}
+}
+}
+}
+}
+}
